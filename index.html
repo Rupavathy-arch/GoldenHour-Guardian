@@ -1,0 +1,1010 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GoldenHour Guardian</title>
+
+<link rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  background: #0b1220;
+  color: #f1f5f9;
+}
+
+header {
+  padding: 20px 5%;
+  background: #111c30;
+  border-bottom: 1px solid #29364b;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+header h1 {
+  color: #fbbf24;
+  font-size: 24px;
+}
+
+header p {
+  color: #94a3b8;
+  font-size: 12px;
+  margin-top: 5px;
+}
+
+.status {
+  background: #164e35;
+  color: #86efac;
+  padding: 9px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+}
+
+.container {
+  padding: 22px 5%;
+}
+
+.section-title {
+  margin-bottom: 15px;
+  font-size: 19px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.card {
+  background: #142136;
+  padding: 18px;
+  border-radius: 12px;
+  border: 1px solid #293b54;
+  min-width: 0;
+}
+
+.card small {
+  color: #94a3b8;
+}
+
+.card h2 {
+  margin-top: 12px;
+  font-size: 23px;
+  overflow-wrap: anywhere;
+}
+
+.yellow { color: #fbbf24; }
+.red { color: #f87171; }
+.green { color: #4ade80; }
+.blue { color: #60a5fa; }
+
+.main-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 18px;
+}
+
+#map {
+  height: 460px;
+  width: 100%;
+  border-radius: 10px;
+  z-index: 1;
+}
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+label {
+  display: block;
+  color: #cbd5e1;
+  margin: 12px 0 8px;
+}
+
+select, input {
+  width: 100%;
+  padding: 11px;
+  border-radius: 7px;
+  border: 1px solid #40516a;
+  background: #0b1220;
+  color: white;
+}
+
+input[type="range"] {
+  padding: 0;
+}
+
+button {
+  padding: 13px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.primary {
+  background: #f59e0b;
+  color: #111827;
+}
+
+.secondary {
+  background: #334155;
+  color: white;
+}
+
+button:hover {
+  opacity: .85;
+}
+
+.result {
+  background: #0b1220;
+  padding: 15px;
+  border-radius: 9px;
+  margin-top: 12px;
+  line-height: 1.7;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.hospital-list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.hospital {
+  background: #142136;
+  padding: 14px;
+  border-radius: 9px;
+  border: 1px solid #293b54;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.hospital h3 {
+  font-size: 14px;
+  margin-bottom: 7px;
+}
+
+.notification-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.notification {
+  background: #142136;
+  padding: 18px;
+  border-radius: 10px;
+  border-left: 4px solid #f59e0b;
+  line-height: 1.8;
+  font-size: 13px;
+}
+
+footer {
+  padding: 22px;
+  text-align: center;
+  color: #64748b;
+  font-size: 12px;
+}
+
+@media(max-width: 850px) {
+  .grid { grid-template-columns: repeat(2, 1fr); }
+  .main-grid { grid-template-columns: 1fr; }
+  .hospital-list { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media(max-width: 500px) {
+  .hospital-list, .notification-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <h1>🛡️ GoldenHour Guardian</h1>
+    <p>AI-Assisted Accident Detection & Emergency Response</p>
+  </div>
+
+  <div class="status" id="mqttStatus">
+    ● MQTT CONNECTING...
+  </div>
+</header>
+
+<div class="container">
+
+<h2 class="section-title">Emergency Dashboard</h2>
+
+<div class="grid">
+
+  <div class="card">
+    <small>Accident Status</small>
+    <h2 class="green" id="status">SAFE</h2>
+  </div>
+
+  <div class="card">
+    <small>Severity Level</small>
+    <h2 class="yellow" id="severityDisplay">LOW</h2>
+  </div>
+
+  <div class="card">
+    <small>Selected Hospital</small>
+    <h2 class="blue" id="hospitalDisplay">--</h2>
+  </div>
+
+  <div class="card">
+    <small>Ambulance ETA</small>
+    <h2 class="yellow" id="etaDisplay">--</h2>
+  </div>
+
+</div>
+
+<div class="main-grid">
+
+  <div class="card">
+    <h2 class="section-title">📍 Emergency Location Map</h2>
+
+    <div id="map"></div>
+
+    <p style="color:#94a3b8;font-size:12px;margin-top:12px">
+      🔴 Accident &nbsp; 🏥 Hospitals &nbsp; 🚑 Ambulance
+    </p>
+  </div>
+
+  <div class="controls">
+
+    <div class="card">
+
+      <h2 class="section-title">⚙️ Accident Simulator</h2>
+
+      <label>Accident Severity</label>
+
+      <select id="severity">
+        <option value="low">Low Severity</option>
+        <option value="medium">Medium Severity</option>
+        <option value="high">High Severity</option>
+      </select>
+
+      <label>Crash Impact (Simulation)</label>
+
+      <input type="range" id="impact"
+        min="1" max="100" value="85"
+        oninput="document.getElementById('impactValue').innerText=this.value">
+
+      <p style="color:#94a3b8;font-size:12px">
+        Impact value: <span id="impactValue">85</span>
+      </p>
+
+      <br>
+
+      <button class="primary"
+        style="width:100%"
+        onclick="simulateCrash()">
+        🚨 SIMULATE CRASH
+      </button>
+
+      <br><br>
+
+      <button class="secondary"
+        style="width:100%"
+        onclick="cancelAlert()">
+        ✓ I'M OK – CANCEL ALERT
+      </button>
+
+      <div class="result" id="message">
+        System ready. Waiting for accident simulation.
+      </div>
+
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">🏥 Hospital Selection</h2>
+
+      <div class="result" id="hospitalReason">
+        No hospital selected yet.
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title">🚑 Ambulance Tracking</h2>
+
+      <div class="result" id="ambulanceInfo">
+        Waiting for emergency alert.
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+<br>
+
+<h2 class="section-title">🏥 Available Simulated Hospitals</h2>
+
+<div class="hospital-list" id="hospitalList"></div>
+
+<div class="notification-grid">
+
+  <div class="notification">
+    <h3 class="yellow">🏥 Hospital Pre-Alert</h3>
+    <p id="hospitalAlert">
+      No emergency notification sent.
+    </p>
+  </div>
+
+  <div class="notification">
+    <h3 class="blue">📱 Family Notification</h3>
+    <p id="familyAlert">
+      No family notification generated.
+    </p>
+  </div>
+
+</div>
+
+</div>
+
+<footer>
+  GoldenHour Guardian | Academic Simulation Prototype<br>
+  No real ambulance dispatch or hospital notification is performed.
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+
+<script>
+
+// =====================================
+// 1. INITIAL ACCIDENT LOCATION
+// =====================================
+
+let crashLocation = [13.0827, 80.2707];
+
+// =====================================
+// 2. SIMULATED HOSPITAL DATABASE
+// =====================================
+
+const hospitals = [
+
+  {
+    name: "City Care Hospital",
+    lat: 13.0635,
+    lng: 80.2520,
+    trauma: false,
+    icu: 0
+  },
+
+  {
+    name: "Metro Trauma Centre",
+    lat: 13.0520,
+    lng: 80.2410,
+    trauma: true,
+    icu: 3
+  },
+
+  {
+    name: "Sunrise Medical Centre",
+    lat: 13.0710,
+    lng: 80.2600,
+    trauma: true,
+    icu: 2
+  },
+
+  {
+    name: "Green Life Hospital",
+    lat: 13.0450,
+    lng: 80.2550,
+    trauma: false,
+    icu: 1
+  },
+
+  {
+    name: "Apollo Demo Centre",
+    lat: 13.0800,
+    lng: 80.2450,
+    trauma: true,
+    icu: 4
+  },
+
+  {
+    name: "Hope Emergency Centre",
+    lat: 13.0500,
+    lng: 80.2700,
+    trauma: true,
+    icu: 1
+  }
+
+];
+
+// =====================================
+// 3. MAP INITIALIZATION
+// =====================================
+
+const map = L.map("map").setView(crashLocation, 13);
+
+// CARTO Voyager map tiles: avoids the blocked OSM standard tile endpoint.
+// Internet access is required for the map background tiles to load.
+L.tileLayer(
+  "https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",
+  {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>',
+    subdomains: "abcd",
+    maxZoom: 20
+  }
+).addTo(map);
+
+let crashMarker = null;
+let ambulanceMarker = null;
+let routeLine = null;
+let ambulanceTimer = null;
+let active = false;
+
+hospitals.forEach(h => {
+
+  const marker = L.marker([h.lat, h.lng]).addTo(map);
+
+  marker.bindPopup(
+    `<b>${h.name}</b><br>
+     Trauma: ${h.trauma ? "Yes" : "No"}<br>
+     ICU beds (demo): ${h.icu}`
+  );
+
+});
+
+// =====================================
+// 4. DISTANCE CALCULATION
+// =====================================
+
+function distance(a, b) {
+
+  const R = 6371;
+
+  const dLat = (b.lat - a.lat) * Math.PI / 180;
+  const dLng = (b.lng - a.lng) * Math.PI / 180;
+
+  const x =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(a.lat * Math.PI / 180) *
+    Math.cos(b.lat * Math.PI / 180) *
+    Math.sin(dLng / 2) ** 2;
+
+  return 2 * R *
+    Math.atan2(Math.sqrt(x), Math.sqrt(1 - x));
+
+}
+
+// =====================================
+// 5. DISPLAY HOSPITALS
+// =====================================
+
+function displayHospitals() {
+
+  document.getElementById("hospitalList").innerHTML =
+    hospitals.map((h, i) => `
+
+      <div class="hospital">
+
+        <h3>${i + 1}. ${h.name}</h3>
+
+        <p>Trauma: ${h.trauma ? "Available" : "Unavailable"}</p>
+
+        <p>ICU beds: ${h.icu}</p>
+
+        <p>Type: Simulated facility</p>
+
+      </div>
+
+    `).join("");
+
+}
+
+displayHospitals();
+
+// =====================================
+// 6. HOSPITAL SELECTION ALGORITHM
+// =====================================
+
+function matchHospital(severity) {
+
+  const candidates = hospitals.map(h => ({
+
+    ...h,
+
+    dist: distance(
+      {
+        lat: crashLocation[0],
+        lng: crashLocation[1]
+      },
+      {
+        lat: h.lat,
+        lng: h.lng
+      }
+    )
+
+  })).sort((a, b) => a.dist - b.dist);
+
+  let suitable;
+
+  if (severity === "high") {
+
+    suitable = candidates.filter(
+      h => h.trauma && h.icu > 0
+    );
+
+  } else if (severity === "medium") {
+
+    suitable = candidates.filter(
+      h => h.icu > 0
+    );
+
+  } else {
+
+    suitable = candidates;
+
+  }
+
+  return {
+    candidates,
+    suitable,
+    selected: suitable.length ? suitable[0] : null
+  };
+
+}
+
+// =====================================
+// 7. CRASH SIMULATION / RESPONSE
+// =====================================
+
+function simulateCrash(severityOverride, impactOverride) {
+
+  if (active) {
+    document.getElementById("message").innerText =
+      "An emergency simulation is already active.";
+    return;
+  }
+
+  active = true;
+
+  const severity = severityOverride ||
+    document.getElementById("severity").value;
+
+  const impact = impactOverride !== undefined
+    ? impactOverride
+    : Number(document.getElementById("impact").value);
+
+  document.getElementById("severity").value = severity;
+
+  document.getElementById("impact").value = impact;
+
+  document.getElementById("impactValue").innerText = impact;
+
+  const result = matchHospital(severity);
+
+  // UPDATE STATUS
+
+  document.getElementById("status").innerText = "ALERT";
+
+  document.getElementById("status").className = "red";
+
+  document.getElementById("severityDisplay").innerText =
+    severity.toUpperCase();
+
+  document.getElementById("severityDisplay").className = "yellow";
+
+  document.getElementById("message").innerText =
+    "Accident detected! Emergency response simulation started.";
+
+  // ACCIDENT MARKER
+
+  if (crashMarker) map.removeLayer(crashMarker);
+
+  crashMarker = L.marker(crashLocation)
+    .addTo(map)
+    .bindPopup("<b>🚨 Live Accident Location</b>")
+    .openPopup();
+
+  map.setView(crashLocation, 14);
+
+  // HOSPITAL SELECTION
+
+  if (!result.selected) {
+
+    document.getElementById("hospitalReason").innerText =
+      "No suitable hospital found in the simulated database.";
+
+    document.getElementById("hospitalDisplay").innerText = "NONE";
+
+    document.getElementById("ambulanceInfo").innerText =
+      "No ambulance route available.";
+
+    return;
+  }
+
+  const selected = result.selected;
+  const nearest = result.candidates[0];
+
+  let reason = "";
+
+  if (nearest.name === selected.name) {
+
+    reason = "Nearest hospital satisfies the requirements.";
+
+  } else {
+
+    reason = `Nearest hospital rejected: ${
+      nearest.trauma ? "" : "Trauma facility unavailable. "
+    }${
+      nearest.icu <= 0 ? "No ICU beds available." : ""
+    }`;
+
+  }
+
+  document.getElementById("hospitalDisplay").innerText =
+    selected.name;
+
+  document.getElementById("hospitalReason").innerHTML = `
+
+    <b class="green">Selected: ${selected.name}</b><br>
+
+    Distance: ${selected.dist.toFixed(2)} km<br>
+
+    Trauma: Available<br>
+
+    ICU beds (demo): ${selected.icu}<br><br>
+
+    <b class="yellow">Selection reason:</b><br>
+
+    ${reason}
+
+  `;
+
+  // ROUTE SIMULATION
+
+  const start = L.latLng(crashLocation);
+  const end = L.latLng(selected.lat, selected.lng);
+
+  if (routeLine) map.removeLayer(routeLine);
+
+  routeLine = L.polyline([start, end], {
+    color: "#f59e0b",
+    weight: 5,
+    dashArray: "8, 10"
+  }).addTo(map);
+
+  // AMBULANCE MARKER
+
+  if (ambulanceMarker) map.removeLayer(ambulanceMarker);
+
+  ambulanceMarker = L.marker(crashLocation, {
+
+    icon: L.divIcon({
+
+      html: '<div style="font-size:27px">🚑</div>',
+
+      className: "",
+
+      iconSize: [32, 32],
+
+      iconAnchor: [16, 16]
+
+    })
+
+  }).addTo(map);
+
+  // ETA ESTIMATION
+
+  const km = selected.dist;
+
+  const etaMinutes = Math.max(
+    1,
+    Math.ceil(km / 30 * 60)
+  );
+
+  document.getElementById("etaDisplay").innerText =
+    etaMinutes + " min";
+
+  document.getElementById("ambulanceInfo").innerHTML = `
+
+    <b class="green">Ambulance simulation active</b><br>
+
+    Destination: ${selected.name}<br>
+
+    Distance: ${km.toFixed(2)} km<br>
+
+    Estimated time: ${etaMinutes} minutes<br>
+
+    Route: Simulated straight-line route
+
+  `;
+
+  // HOSPITAL PRE-ALERT
+
+  document.getElementById("hospitalAlert").innerText =
+
+    `DEMO PRE-ALERT: ${selected.name} selected for a ${
+      severity
+    } severity accident. Estimated arrival: ${etaMinutes} minutes.`;
+
+  // FAMILY NOTIFICATION
+
+  document.getElementById("familyAlert").innerText =
+
+    `DEMO MESSAGE: A possible road accident has been detected. ${
+      selected.name
+    } has been selected in the simulation. Emergency response is being simulated.`;
+
+  // AMBULANCE MOVEMENT
+
+  let progress = 0;
+
+  ambulanceTimer = setInterval(() => {
+
+    if (!active) return;
+
+    progress += 0.02;
+
+    if (progress >= 1) {
+
+      progress = 1;
+
+      clearInterval(ambulanceTimer);
+
+      document.getElementById("ambulanceInfo").innerHTML +=
+        "<br><b class='green'>Simulation destination reached.</b>";
+
+    }
+
+    const lat = crashLocation[0] +
+      (selected.lat - crashLocation[0]) * progress;
+
+    const lng = crashLocation[1] +
+      (selected.lng - crashLocation[1]) * progress;
+
+    ambulanceMarker.setLatLng([lat, lng]);
+
+  }, 500);
+
+  const bounds = L.latLngBounds([start, end]);
+
+  map.fitBounds(bounds, {
+    padding: [40, 40]
+  });
+
+}
+
+// =====================================
+// 8. CANCEL ALERT
+// =====================================
+
+function cancelAlert() {
+
+  active = false;
+
+  clearInterval(ambulanceTimer);
+
+  ambulanceTimer = null;
+
+  document.getElementById("status").innerText = "SAFE";
+
+  document.getElementById("status").className = "green";
+
+  document.getElementById("severityDisplay").innerText = "LOW";
+
+  document.getElementById("hospitalDisplay").innerText = "--";
+
+  document.getElementById("etaDisplay").innerText = "--";
+
+  document.getElementById("message").innerText =
+    "Simulation cancelled. System returned to safe state.";
+
+  document.getElementById("hospitalReason").innerText =
+    "No active hospital selection.";
+
+  document.getElementById("ambulanceInfo").innerText =
+    "Ambulance simulation stopped.";
+
+  document.getElementById("hospitalAlert").innerText =
+    "No active hospital pre-alert.";
+
+  document.getElementById("familyAlert").innerText =
+    "No active family notification.";
+
+  if (crashMarker) {
+    map.removeLayer(crashMarker);
+    crashMarker = null;
+  }
+
+  if (ambulanceMarker) {
+    map.removeLayer(ambulanceMarker);
+    ambulanceMarker = null;
+  }
+
+  if (routeLine) {
+    map.removeLayer(routeLine);
+    routeLine = null;
+  }
+
+  map.setView(crashLocation, 13);
+
+}
+
+// =====================================
+// 9. HIVEMQ MQTT CONNECTION
+// =====================================
+
+const MQTT_BROKER =
+  "wss://broker.hivemq.com:8884/mqtt";
+
+const MQTT_TOPIC =
+  "goldenhour/accident";
+
+const mqttClient = mqtt.connect(MQTT_BROKER, {
+
+  clientId: "GoldenHourDashboard_" +
+    Math.random().toString(16).slice(2, 10),
+
+  clean: true,
+
+  connectTimeout: 10000,
+
+  reconnectPeriod: 3000
+
+});
+
+// MQTT CONNECTED
+
+mqttClient.on("connect", () => {
+
+  console.log("HiveMQ Dashboard Connected!");
+
+  document.getElementById("mqttStatus").innerText =
+    "● MQTT CONNECTED";
+
+  document.getElementById("mqttStatus").style.background =
+    "#164e35";
+
+  mqttClient.subscribe(MQTT_TOPIC, (error) => {
+
+    if (!error) {
+
+      console.log("Subscribed to:", MQTT_TOPIC);
+
+    } else {
+
+      console.error("Subscription failed:", error);
+
+    }
+
+  });
+
+});
+
+// MQTT OFFLINE
+
+mqttClient.on("offline", () => {
+
+  document.getElementById("mqttStatus").innerText =
+    "● MQTT OFFLINE";
+
+  document.getElementById("mqttStatus").style.background =
+    "#7f1d1d";
+
+});
+
+// MQTT ERROR
+
+mqttClient.on("error", (error) => {
+
+  console.error("MQTT Error:", error);
+
+});
+
+// =====================================
+// 10. RECEIVE ESP32 ACCIDENT MESSAGE
+// =====================================
+
+mqttClient.on("message", (topic, message) => {
+
+  try {
+
+    const data = JSON.parse(message.toString());
+
+    console.log("ESP32 MQTT MESSAGE:", data);
+
+    if (topic !== MQTT_TOPIC) return;
+
+    if (data.event === "CRASH_DETECTED") {
+
+      const lat = Number(data.latitude);
+      const lng = Number(data.longitude);
+
+      // VALIDATE GPS
+
+      if (
+        Number.isFinite(lat) &&
+        Number.isFinite(lng) &&
+        Math.abs(lat) <= 90 &&
+        Math.abs(lng) <= 180
+      ) {
+
+        crashLocation = [lat, lng];
+
+      } else {
+
+        console.warn("Invalid GPS coordinates received.");
+
+      }
+
+      // VALIDATE SEVERITY
+
+      const level = String(data.severity || "LOW").toLowerCase();
+
+      const validSeverity = [
+        "low",
+        "medium",
+        "high"
+      ].includes(level) ? level : "low";
+
+      const impact = Number(data.impact);
+
+      // START LIVE DASHBOARD RESPONSE
+
+      if (!active) {
+
+        simulateCrash(
+          validSeverity,
+          Number.isFinite(impact) ? impact : 0
+        );
+
+      } else {
+
+        console.log("An emergency is already active.");
+
+      }
+
+      document.getElementById("message").innerText =
+        "LIVE ESP32 ACCIDENT ALERT RECEIVED THROUGH MQTT!";
+
+      console.log("Dashboard updated successfully!");
+
+    }
+
+  } catch (error) {
+
+    console.error("Invalid MQTT message:", error);
+
+  }
+
+});
+
+// =====================================
+// 11. STARTUP MESSAGE
+// =====================================
+
+console.log("GoldenHour Guardian Dashboard Loaded.");
+
+</script>
+
+</body>
+</html>
