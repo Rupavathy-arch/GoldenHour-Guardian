@@ -1,8 +1,7 @@
-🚨 GoldenHour Guardian
+# 🚨 GoldenHour Guardian
+### IoT-Based Smart Accident Detection and Automated Emergency Alert System for Two-Wheeler Riders
 
-IoT-Based Smart Accident Detection and Automated Emergency Alert System for Two-Wheeler Riders
-
-📌 Project Overview
+## 📌 Project Overview
 
 GoldenHour Guardian is an IoT-based accident detection and emergency alert system designed to improve the safety of two-wheeler riders.
 
@@ -14,7 +13,7 @@ If the rider does not respond within the countdown, the ESP32 automatically gene
 
 The connected emergency dashboard displays the accident status, severity, impact value, and location information.
 
-🎯 Problem Statement
+## 🎯 Problem Statement
 
 Road accidents involving two-wheeler riders can result in serious injuries. In some situations, riders may become unconscious or unable to contact emergency services.
 
@@ -22,108 +21,67 @@ Delayed accident identification and emergency notification can affect the time t
 
 Our project aims to reduce this delay through automated accident detection and emergency notification.
 
-💡 Proposed Solution
+## 💡 Proposed Solution
 
 We propose an IoT-based system that:
 
-Monitors rider movement using an MPU6050 sensor.
+- Monitors rider movement using an MPU6050 sensor.
+- Identifies potential accident conditions.
+- Activates a 10-second emergency countdown.
+- Allows the rider to cancel false alerts using a pushbutton.
+- Generates an emergency message if the rider does not respond.
+- Transmits accident information through Wi-Fi and MQTT.
+- Displays emergency information on a web dashboard.
 
-Identifies potential accident conditions.
+## ⚙️ Working Methodology
 
-Activates a 10-second emergency countdown.
+1. **Motion Monitoring:** The MPU6050 sensor monitors acceleration and angular movement.
 
-Allows the rider to cancel false alerts using a pushbutton.
+2. **Accident Detection:** The ESP32 processes the sensor information and identifies potential accident conditions. The current demonstration also supports manual crash simulation.
 
-Generates an emergency message if the rider does not respond.
+3. **Emergency Countdown:** When a crash condition is triggered, a 10-second countdown begins.
 
-Transmits accident information through Wi-Fi and MQTT.
+4. **Emergency Cancellation:** The rider can press the pushbutton to cancel the alert.
 
-Displays emergency information on a web dashboard.
+5. **Alert Generation:** If there is no response, the system generates an emergency JSON message.
 
-⚙️ Working Methodology
+6. **MQTT Communication:** ESP32 sends the emergency information through Wi-Fi using MQTT to the HiveMQ broker.
 
-Motion Monitoring: The MPU6050 sensor monitors acceleration and angular movement.
+7. **Dashboard Monitoring:** The emergency dashboard receives and displays the accident information automatically.
 
-Accident Detection: The ESP32 processes the sensor information and identifies potential accident conditions. The current demonstration also supports manual crash simulation.
+## 🔧 Hardware Components
 
-Emergency Countdown: When a crash condition is triggered, a 10-second countdown begins.
+- ESP32 Microcontroller
+- MPU6050 Accelerometer and Gyroscope
+- OLED Display (SSD1306)
+- Pushbutton
+- Buzzer
+- LED
 
-Emergency Cancellation: The rider can press the pushbutton to cancel the alert.
+## 💻 Software and Technologies
 
-Alert Generation: If there is no response, the system generates an emergency JSON message.
+| Technology | Purpose |
+|---|---|
+| Wokwi | Circuit design and simulation |
+| Arduino Framework (C++) | ESP32 programming |
+| HiveMQ | MQTT broker |
+| MQTT | Message communication |
+| Wi-Fi | Wireless connectivity |
+| HTML | Dashboard structure |
+| CSS | Dashboard styling |
+| JavaScript | Dashboard functionality |
+| JSON | Emergency data format |
+| Netlify | Dashboard hosting, if deployed |
 
-MQTT Communication: ESP32 sends the emergency information through Wi-Fi using MQTT to the HiveMQ broker.
+## 📡 MQTT Communication
 
-Dashboard Monitoring: The emergency dashboard receives and displays the accident information automatically.
+**MQTT Topic:**
 
-🔧 Hardware Components
+`goldenhour/accident`
 
-ESP32 Microcontroller
+**Example Emergency Message:**
 
-MPU6050 Accelerometer and Gyroscope
-
-OLED Display (SSD1306)
-
-Pushbutton
-
-Buzzer
-
-LED
-
-💻 Software and Technologies
-
-Technology
-
-Purpose
-
-Wokwi
-
-Circuit design and simulation
-
-Arduino Framework (C++)
-
-ESP32 programming
-
-HiveMQ
-
-MQTT broker
-
-MQTT
-
-Message communication
-
-Wi-Fi
-
-Wireless connectivity
-
-HTML
-
-Dashboard structure
-
-CSS
-
-Dashboard styling
-
-JavaScript
-
-Dashboard functionality
-
-JSON
-
-Emergency data format
-
-Netlify
-
-Dashboard hosting, if deployed
-
-📡 MQTT Communication
-
-MQTT Topic:
-
-goldenhour/accident
-
-Example Emergency Message:
-
+```json
 {
   "event": "CRASH_DETECTED",
   "severity": "MEDIUM",
@@ -132,109 +90,83 @@ Example Emergency Message:
   "longitude": 80.270700,
   "status": "EMERGENCY_ALERT"
 }
+```
 
 The coordinates in the current prototype are simulated Chennai location coordinates.
 
-🌐 Emergency Dashboard
+## 🌐 Emergency Dashboard
 
 The dashboard displays:
 
-Accident detection status
+- Accident detection status
+- Emergency alert status
+- Accident severity
+- Impact value
+- Simulated GPS coordinates
+- Emergency location map
 
-Emergency alert status
+## ✨ Key Features
 
-Accident severity
+- IoT-based accident monitoring
+- MPU6050 sensor integration
+- 10-second emergency countdown
+- Pushbutton-based emergency cancellation
+- Buzzer and LED emergency indication
+- Accident severity classification
+- Wi-Fi connectivity
+- MQTT-based emergency communication
+- Real-time dashboard updates
 
-Impact value
-
-Simulated GPS coordinates
-
-Emergency location map
-
-✨ Key Features
-
-IoT-based accident monitoring
-
-MPU6050 sensor integration
-
-10-second emergency countdown
-
-Pushbutton-based emergency cancellation
-
-Buzzer and LED emergency indication
-
-Accident severity classification
-
-Wi-Fi connectivity
-
-MQTT-based emergency communication
-
-Real-time dashboard updates
-
-🧪 Implementation and Testing
+## 🧪 Implementation and Testing
 
 The prototype has been developed and tested using Wokwi simulation.
 
 The following functionalities have been demonstrated:
 
-ESP32 and sensor integration
+- ESP32 and sensor integration
+- Manual crash simulation
+- Emergency countdown
+- Pushbutton cancellation
+- Buzzer and LED indication
+- MQTT message transmission
+- HiveMQ broker communication
+- Automatic dashboard updates
 
-Manual crash simulation
+## 🚀 Future Enhancements
 
-Emergency countdown
+- Integration of a physical GPS module for live location tracking.
+- Real-time emergency contact notifications.
+- Nearest hospital identification.
+- Integration with ambulance and emergency response services.
+- Physical helmet-mounted prototype.
+- Machine learning-based accident detection.
+- Cloud-based accident history and monitoring.
 
-Pushbutton cancellation
-
-Buzzer and LED indication
-
-MQTT message transmission
-
-HiveMQ broker communication
-
-Automatic dashboard updates
-
-🚀 Future Enhancements
-
-Integration of a physical GPS module for live location tracking.
-
-Real-time emergency contact notifications.
-
-Nearest hospital identification.
-
-Integration with ambulance and emergency response services.
-
-Physical helmet-mounted prototype.
-
-Machine learning-based accident detection.
-
-Cloud-based accident history and monitoring.
-
-🎯 Expected Impact
+## 🎯 Expected Impact
 
 GoldenHour Guardian aims to reduce delays in emergency notification and improve two-wheeler rider safety by providing an automated accident alert mechanism.
 
-⚠️ Project Limitations
+## ⚠️ Project Limitations
 
-The current prototype is demonstrated using Wokwi simulation.
+- The current prototype is demonstrated using Wokwi simulation.
+- GPS coordinates are simulated rather than obtained from a physical GPS module.
+- Emergency alerts are demonstrated through an MQTT-connected dashboard.
+- Real-world motorcycle accident validation and ambulance dispatch are not implemented.
 
-GPS coordinates are simulated rather than obtained from a physical GPS module.
+## 👩‍💻 Project Information
 
-Emergency alerts are demonstrated through an MQTT-connected dashboard.
+**Project Name:** GoldenHour Guardian
 
-Real-world motorcycle accident validation and ambulance dispatch are not implemented.
+**Domain:** Internet of Things (IoT)
 
-👩‍💻 Project Information
+**Application:** Road Safety and Emergency Response
 
-Project Name: GoldenHour Guardian
+**Controller:** ESP32
 
-Domain: Internet of Things (IoT)
+**Communication Protocol:** MQTT
 
-Application: Road Safety and Emergency Response
+**MQTT Broker:** HiveMQ
 
-Controller: ESP32
+---
 
-Communication Protocol: MQTT
-
-MQTT Broker: HiveMQ
-
-GoldenHour Guardian – Every Second Matters. Every Life Counts. ❤️
+**GoldenHour Guardian – Every Second Matters. Every Life Counts.** 
